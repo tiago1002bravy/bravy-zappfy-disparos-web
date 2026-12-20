@@ -43,6 +43,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { InstanceRolesDialog, ROLE_LABELS, type InstanceRole } from '@/components/instance-roles-dialog';
 
 interface Tenant {
   id: string;
@@ -134,6 +135,7 @@ interface Instance {
   lastFailedAt: string | null;
   failureCount: number;
   createdAt: string;
+  roles?: InstanceRole[];
 }
 
 interface UserListItem {
@@ -219,6 +221,7 @@ export default function SettingsPage() {
   const [editToken, setEditToken] = useState('');
   const [editPriority, setEditPriority] = useState(0);
   const [checkingInst, setCheckingInst] = useState<string | null>(null);
+  const [rolesInst, setRolesInst] = useState<Instance | null>(null);
 
   const createInstance = useMutation({
     mutationFn: async () => {
@@ -703,6 +706,7 @@ export default function SettingsPage() {
                         <TableHead>Label</TableHead>
                         <TableHead>Provider</TableHead>
                         <TableHead>Conexao</TableHead>
+                        <TableHead>Webinários</TableHead>
                         <TableHead className="text-center">Prioridade</TableHead>
                         <TableHead className="text-center">Status</TableHead>
                         <TableHead className="text-center">Falhas</TableHead>
@@ -712,7 +716,7 @@ export default function SettingsPage() {
                     <TableBody>
                       {instances.length === 0 && (
                         <TableRow>
-                          <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
+                          <TableCell colSpan={8} className="text-center text-muted-foreground py-8">
                             Nenhuma instancia cadastrada. Adicione acima.
                           </TableCell>
                         </TableRow>
@@ -743,9 +747,41 @@ export default function SettingsPage() {
                             </span>
                           </TableCell>
                           <TableCell className="font-mono text-xs text-muted-foreground">
-                            {inst.provider === 'CLOUD_API' && inst.displayPhoneNumber
+                            {inst.displayPhoneNumber
                               ? inst.displayPhoneNumber
                               : `${inst.instanceName.slice(0, 8)}...`}
+                          </TableCell>
+                          <TableCell>
+                            {inst.provider === 'CLOUD_API' ? (
+                              <span className="text-xs text-muted-foreground">—</span>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setRolesInst(inst)}
+                                className="flex flex-wrap gap-1 text-left"
+                                title="Editar webinários do número"
+                              >
+                                {(inst.roles ?? []).length === 0 ? (
+                                  <span className="inline-flex items-center rounded-md border border-dashed px-1.5 py-0.5 text-[11px] text-muted-foreground">
+                                    Pool geral
+                                  </span>
+                                ) : (
+                                  (inst.roles ?? []).map((r) => (
+                                    <span
+                                      key={r.shortlinkId}
+                                      className={cn(
+                                        'inline-flex items-center rounded-md border px-1.5 py-0.5 text-[11px] font-medium',
+                                        r.role === 'CREATOR'
+                                          ? 'border-violet-300 text-violet-700 dark:border-violet-800 dark:text-violet-400'
+                                          : 'border-brand/40 text-brand',
+                                      )}
+                                    >
+                                      {r.slug} · {ROLE_LABELS[r.role]}
+                                    </span>
+                                  ))
+                                )}
+                              </button>
+                            )}
                           </TableCell>
                           <TableCell className="text-center">
                             {editingInst === inst.id ? (
@@ -869,9 +905,10 @@ export default function SettingsPage() {
                 </div>
                 {instances.length > 0 && (
                   <p className="text-xs text-muted-foreground">
-                    Failover automatico: ao disparar, tenta a instancia de menor prioridade. Se falhar, tenta a proxima. Apos 10 falhas consecutivas, a instancia e desativada automaticamente.
+                    Failover automatico: ao disparar, tenta a instancia de menor prioridade. Se falhar, tenta a proxima. Numero com webinario (clique em Webinarios) so atua nos grupos daquele link: Criador cria os grupos novos, Disparo reveza os envios. Numero sem webinario fica no pool geral.
                   </p>
                 )}
+                <InstanceRolesDialog instance={rolesInst} onOpenChange={(o) => !o && setRolesInst(null)} />
               </div>
             </SectionPanel>
           )}

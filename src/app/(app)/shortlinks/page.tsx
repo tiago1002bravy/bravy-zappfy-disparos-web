@@ -42,6 +42,7 @@ import {
   Users as UsersIcon,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { WebinarNumbersPanel, type WebinarNumber } from '@/components/webinar-numbers-panel';
 
 type Strategy = 'SEQUENTIAL' | 'ROUND_ROBIN' | 'RANDOM';
 type CapacitySource = 'ZAPPFY' | 'CLICK_COUNT';
@@ -80,6 +81,9 @@ interface Shortlink {
   notes: string | null;
   createdAt: string;
   items: ShortlinkItem[];
+  reserveAdmins?: string[];
+  creators?: WebinarNumber[];
+  senders?: WebinarNumber[];
 }
 
 const PUBLIC_BASE = process.env.NEXT_PUBLIC_PUBLIC_URL ?? 'http://localhost:3015';
@@ -525,6 +529,8 @@ function DetailDialog({
                 cap {shortlink.hardCap} · budget {shortlink.initialClickBudget}
               </DialogDescription>
             </DialogHeader>
+
+            <WebinarNumbersPanel shortlink={shortlink} />
 
             <div className="space-y-3">
               <div className="flex items-center justify-between">
