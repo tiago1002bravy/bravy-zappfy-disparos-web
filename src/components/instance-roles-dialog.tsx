@@ -96,6 +96,7 @@ function RolesEditor({
 
   const used = new Set(rows.map((r) => r.shortlinkId));
   const options = shortlinks.filter((s) => s.active).sort((a, b) => a.slug.localeCompare(b.slug));
+  const linkLabels = Object.fromEntries(shortlinks.map((s) => [s.id, s.slug]));
 
   return (
     <>
@@ -113,6 +114,7 @@ function RolesEditor({
             <div key={idx} className="flex items-center gap-2">
               <Select
                 value={row.shortlinkId}
+                items={linkLabels}
                 onValueChange={(v) => setRows(rows.map((r, i) => (i === idx ? { ...r, shortlinkId: v ?? "" } : r)))}
               >
                 <SelectTrigger className="flex-1">
@@ -130,6 +132,7 @@ function RolesEditor({
               </Select>
               <Select
                 value={row.role}
+                items={ROLE_LABELS}
                 onValueChange={(v) => setRows(rows.map((r, i) => (i === idx && v ? { ...r, role: v as WebinarRole } : r)))}
               >
                 <SelectTrigger className="w-36">

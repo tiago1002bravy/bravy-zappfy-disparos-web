@@ -136,6 +136,8 @@ interface Instance {
   failureCount: number;
   createdAt: string;
   roles?: InstanceRole[];
+  /** Mesmo número de uma linha com função: fica fora do pool geral. */
+  sameChipAs?: string | null;
 }
 
 interface UserListItem {
@@ -761,7 +763,14 @@ export default function SettingsPage() {
                                 className="flex flex-wrap gap-1 text-left"
                                 title="Editar webinários do número"
                               >
-                                {(inst.roles ?? []).length === 0 ? (
+                                {(inst.roles ?? []).length === 0 && inst.sameChipAs ? (
+                                  <span
+                                    className="inline-flex items-center rounded-md border border-amber-300 px-1.5 py-0.5 text-[11px] text-amber-700 dark:border-amber-800 dark:text-amber-400"
+                                    title="Fora do pool geral: é o mesmo número de uma linha com função. Pra usar esta linha, passe a função pra ela."
+                                  >
+                                    Mesmo número de {inst.sameChipAs}
+                                  </span>
+                                ) : (inst.roles ?? []).length === 0 ? (
                                   <span className="inline-flex items-center rounded-md border border-dashed px-1.5 py-0.5 text-[11px] text-muted-foreground">
                                     Pool geral
                                   </span>
